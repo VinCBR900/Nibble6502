@@ -2,12 +2,12 @@
 
 Version 2.0, 2026-12-31
 
-A 1 MHz NMOS 6502 computer whose only RAM is **one 2114 (1K x 4 SRAM)**, used as
+Based ont he Acorn Electron concept but implemneted with SRAM, this design is a 1 MHz NMOS 6502 computer whose only RAM is **one 2114 (1K x 4 SRAM)**, used as
 512 bytes. Each 6502 RAM access is two 2114 accesses. A 2716 holds pBASIC, a
 serial driver and a Mandelbrot demo. The repo has the KiCad hardware design and
 a Verilog version of the same board that runs in 8bitworkshop.
 
-**Required RAM grade: 150 ns (2114AL-3 or faster). A 200, 300 or 450 ns part
+**Requires 150 ns (2114AL-3) or faster - A 200, 300 or 450 ns part
 will not work reliably.**
 
 **Status: nothing has been built yet.** Everything here is checked in simulation.
@@ -19,6 +19,8 @@ see [Risks](#risks-to-check-on-the-bench).
 [Open the Verilog computer in 8bitworkshop](https://8bitworkshop.com/latest/?githubURL=https%3A%2F%2Fgithub.com%2FVinCBR900%2Fnibble6502%2Ftree%2Fmain%2Fverilog&platform=verilog&file=nibble6502.v)
 (works once this repo is on GitHub as `VinCBR900/nibble6502`; edit the link if
 the name differs).
+
+Keyword matching is 2 characters - full keyords work but use 2 to save memory.
 
 * `LI` lists the demo and `RU` runs it. The picture takes several minutes.
 * `ESC` is Ctrl-C.
@@ -138,7 +140,7 @@ most 200 ns after PHI2 rises.
 | $C000-$FFFF | 2716, repeats every 2K (image built for $F800-$FFFF) |
 
 Because A8 is not connected, page 1 is the same RAM as page 0, and page 3 the
-same as page 2. The stack grows down through the unused top of page 0, and
+same as page 2. Thsi means page 0 is used fo rboth ZP and stack.  The stack grows down through the unused top of page 0, and
 pages 2 and 3 give a second 256 bytes.
 
 ### RAM speed calculation

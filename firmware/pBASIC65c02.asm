@@ -1,7 +1,9 @@
 ; =============================================================================
 ; PicoBASIC6502 v2.1 -- Proof of Concept 1 KB Tiny BASIC for NMOS 6502
-;                      nibble6502 board build 1.0
+;                      nibble6502 board build 1.1
 ; Copyright (c) 2026 Vincent Crabtree, licensed under the MIT License, see LICENSE
+; https://github.com/VinCBR900/Nibble6502
+; Interpreter from https://github.com/VinCBR900/65c02-Tiny-BASIC
 ;
 ;   Usage  : asm65c02 pBASIC65c02.asm -o pbasic.bin -r $F800-$FFFF
 ;            (see Makefile; gives the 2 KB image for the 2716)
@@ -122,6 +124,10 @@ KOWALSKI        = 0
 ;
 ; =============================================================================
 ; CHANGE HISTORY
+;
+; nibble6502 board build 1.1 (2026-12-31) - repository URL added; no code
+;   change.
+; nibble6502 board build 1.0 (2026-12-30) - first board build of v2.1.
 ; =============================================================================
 ;
 ; v2.1 - 37 bytes free before vectors - RUN flag removed

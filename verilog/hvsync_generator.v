@@ -1,3 +1,13 @@
+// =============================================================================
+// hvsync_generator.v  --  video sync for a simulated CRT
+// Version : 1.0
+// Usage   : `include from nibble6502.v.
+// Origin  : 8bitworkshop example code (presets/verilog) by Steven Hugg,
+//           https://github.com/sehugg/8bitworkshop, CC0 1.0 (public domain).
+//           Module unchanged.  Copied from https://github.com/VinCBR900/mango_one
+// Repo    : https://github.com/VinCBR900/Nibble6502
+// History : 1.0  2026-12-31  Attribution header added.
+// =============================================================================
 
 `ifndef HVSYNC_GENERATOR_H
 `define HVSYNC_GENERATOR_H

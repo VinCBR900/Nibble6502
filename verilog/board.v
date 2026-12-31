@@ -1,11 +1,14 @@
 // =============================================================================
 // board.v  --  the nibble6502 board, wired chip for chip as the schematic
-// Version : 1.0
+// Version : 1.1
+// Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+// https://github.com/VinCBR900/Nibble6502
 // Usage   : `include from nibble6502.v.  clk = 2 MHz (one tick = 500 ns).
 //           rxd/txd are the J2 serial pins; 104 us per bit = 208 ticks.
 //           The CPU is the synchronous Arlet core: it steps on the last tick
 //           of each bus cycle and reads the data bus captured at that moment.
 // History : 1.0  2026-12-30  First release, hardware 2.0.
+//           1.1  2026-12-31  Copyright, licence and repository URL added.
 // =============================================================================
 `ifndef BOARD_H
 `define BOARD_H

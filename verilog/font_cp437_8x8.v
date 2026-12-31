@@ -1,3 +1,15 @@
+// =============================================================================
+// font_cp437_8x8.v  --  8x8 PC character font (code page 437)
+// Version : 1.0
+// Usage   : `include from nibble6502.v.  data = row addr[2:0] of character
+//           addr[10:3].
+// Origin  : 8bitworkshop example code (presets/verilog) by Steven Hugg,
+//           https://github.com/sehugg/8bitworkshop, CC0 1.0 (public domain).
+//           Copied from https://github.com/VinCBR900/mango_one, where the
+//           table is loaded in an initial block.
+// Repo    : https://github.com/VinCBR900/Nibble6502
+// History : 1.0  2026-12-31  Attribution header added.
+// =============================================================================
 
 `ifndef FONT_CP437_H
 `define FONT_CP437_H

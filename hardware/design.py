@@ -1,6 +1,8 @@
 """
 File    : design.py
-Version : 2.0
+Version : 2.1
+Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+https://github.com/VinCBR900/Nibble6502
 Purpose : Single source of truth for the nibble6502 PoC netlist
           (1 MHz 6502, one 2114 used as 512 x 8, 2716 system ROM,
           bit-banged serial port).
@@ -20,6 +22,7 @@ History : 1.0  2026-12-28  First release.
                            zero page and stack share 256 bytes.  74LS138
                            decodes RAM read, ROM and a new serial port
                            (RXD on D7 and /IRQ, TXD from D0).  Eight TTL ICs.
+          2.1  2026-12-31  Copyright, licence and repository URL added.
 """
 
 VCC, GND = "+5V", "GND"

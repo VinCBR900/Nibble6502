@@ -1,11 +1,14 @@
 // =============================================================================
 // chips.v  --  synchronous models of the board's ICs, one module per part
-// Version : 1.0
+// Version : 1.1
+// Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+// https://github.com/VinCBR900/Nibble6502
 // Usage   : `include from board.v.  clk is the 2 MHz oscillator; every
 //           register changes on its rising edge.  Tri-state outputs are given
 //           as data plus an output-enable.  Gate delays are not modelled (see
 //           hardware/sim for the timing simulation).
 // History : 1.0  2026-12-30  First release, hardware 2.0.
+//           1.1  2026-12-31  Copyright, licence and repository URL added.
 // =============================================================================
 `ifndef CHIPS_H
 `define CHIPS_H

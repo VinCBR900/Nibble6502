@@ -1,9 +1,12 @@
 ; =============================================================================
 ; board.asm  --  nibble6502 additions to pBASIC, placed below the interpreter
-; Version : 1.0
+; Version : 1.1
+; Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+; https://github.com/VinCBR900/Nibble6502
 ; Usage   : .include at the end of pBASIC65c02.asm.  Fills $F800-$FBFF with the
 ;           serial driver, the demo loader, the break handler and the demo.
 ; History : 1.0  2026-12-30  First release.
+;           1.1  2026-12-31  Copyright, licence and repository URL added.
 ; =============================================================================
          .ORG $F800
          .include "serial.asm"

@@ -1,8 +1,12 @@
 # nibble6502
 
-Version 2.0, 2026-12-31
+Version 2.1, 2026-12-31
 
-Based ont he Acorn Electron concept but implemneted with SRAM, this design is a 1 MHz NMOS 6502 computer whose only RAM is **one 2114 (1K x 4 SRAM)**, used as
+Copyright (c) 2026 Vincent Crabtree. [MIT License](LICENSE), except the borrowed
+files listed under [Credits](#credits-and-licences).
+<https://github.com/VinCBR900/Nibble6502>
+
+Based on the Acorn Electron concept but implemented with SRAM, this design is a 1 MHz NMOS 6502 computer whose only RAM is **one 2114 (1K x 4 SRAM)**, used as
 512 bytes. Each 6502 RAM access is two 2114 accesses. A 2716 holds pBASIC, a
 serial driver and a Mandelbrot demo. The repo has the KiCad hardware design and
 a Verilog version of the same board that runs in 8bitworkshop.
@@ -16,11 +20,9 @@ see [Risks](#risks-to-check-on-the-bench).
 
 ## Try it in 8bitworkshop
 
-[Open the Verilog computer in 8bitworkshop](https://8bitworkshop.com/latest/?githubURL=https%3A%2F%2Fgithub.com%2FVinCBR900%2Fnibble6502%2Ftree%2Fmain%2Fverilog&platform=verilog&file=nibble6502.v)
-(works once this repo is on GitHub as `VinCBR900/nibble6502`; edit the link if
-the name differs).
+[Open the Verilog computer in 8bitworkshop](https://8bitworkshop.com/latest/?githubURL=https%3A%2F%2Fgithub.com%2FVinCBR900%2FNibble6502%2Ftree%2Fmain%2Fverilog&platform=verilog&file=nibble6502.v)
 
-Keyword matching is 2 characters - full keyords work but use 2 to save memory.
+Keyword matching is 2 characters - full keywords work but use 2 to save memory.
 
 * `LI` lists the demo and `RU` runs it. The picture takes several minutes.
 * `ESC` is Ctrl-C.
@@ -40,7 +42,7 @@ RU
 | `hardware/` | `design.py` (the netlist, edit this), `build.py`, `netlist.txt`, `kicad/` (project, schematic, PDF, netlist export), `sim/` (timing simulation) |
 | `firmware/` | pBASIC, serial driver, demo and test ROM sources, built images, tests |
 | `verilog/` | The same board in Verilog, one module per chip type |
-| `archive/` | Versions 1.0 to 1.3, for comparison only |
+| `archive/` | Versions 1.0 to 2.0, for comparison only |
 
 ## Hardware
 
@@ -80,6 +82,25 @@ takes three (1.5 us).
   pulses while the CPU holds its data: D0-D3 first, then D4-D7, through U8.
 * The flip-flop clock is `CLK2` delayed by two U5 gates, so `/WE` ends before
   the 2114 address moves.
+
+### Why RAM writes stretch the clock
+
+A read can use both halves of the cycle. The address is already valid while
+PHI2 is low, so the RAM gives the low nibble then and the high nibble while
+PHI2 is high. A write cannot: the 6502 may not drive its data until 200 ns
+after PHI2 rises, so both nibbles must be written in the high half. The 300 ns
+left is too short for two writes timed from a 2 MHz clock.
+
+So `HOLD_N` stops the PHI0 flip-flop from toggling for one 500 ns slot:
+
+```
+read:   PHI2  ____/~~~~\          1 us
+write:  PHI2  ____/~~~~~~~~~\     1.5 us, two /WE pulses while high
+```
+
+The CPU sees one long cycle. Only RAM writes are affected; the demo runs about
+5 % slower for it. The serial bit timing loops write no RAM, so they keep their
+timing. `RDY` cannot do this job, as an NMOS 6502 ignores it during writes.
 
 ```
 WP     = NOR(A15, R/W, /PHI0)          write to RAM
@@ -140,7 +161,7 @@ most 200 ns after PHI2 rises.
 | $C000-$FFFF | 2716, repeats every 2K (image built for $F800-$FFFF) |
 
 Because A8 is not connected, page 1 is the same RAM as page 0, and page 3 the
-same as page 2. Thsi means page 0 is used fo rboth ZP and stack.  The stack grows down through the unused top of page 0, and
+same as page 2. This means page 0 is used for both ZP and stack. The stack grows down through the unused top of page 0, and
 pages 2 and 3 give a second 256 bytes.
 
 ### RAM speed calculation
@@ -215,6 +236,29 @@ Changes from upstream v2.1 are listed in the same header. One is a bug fix:
 
 The ROM holds the 1 KB interpreter at $FC00 (19 bytes free) and the serial
 driver, loader and demo at $F800.
+
+### ROM size
+
+| Part | Bytes |
+|---|---|
+| Interpreter and vectors, $FC00 (19 free) | 1005 |
+| Serial driver, $F800 | 145 |
+| Demo loader and Ctrl-C handler | 55 |
+| Demo program | 287 |
+| **Total** | **1492** |
+
+It does **not fit one 2758** (1K x 8). With no demo, no Ctrl-C and no line
+length limit it would still be 106 bytes over.
+
+**Two 2758s** would do, as the code already splits at $FC00. This is a
+suggestion that has not been drawn or simulated:
+
+* Burn bytes 0-1023 of `pbasic.bin` into the low part, 1024-2047 into the high.
+* A0-A9, data and `/ROMOE` to both.
+* Low part `/CE` = A10. High part `/CE` = not A10, from the spare 74LS10 gate
+  (A10 to U6 pins 9, 10, 11; output pin 8).
+* Pin 19 of each to ground (Intel 2758; check the data sheet for suffixed
+  parts).
 
 ### Demo
 
@@ -319,14 +363,21 @@ With a 40/60 % clock the 150 ns part passes every corner.
 
 ## Credits and licences
 
-* pBASIC (PicoBASIC6502): MIT, Copyright (c) 2026 Vincent Crabtree, see
-  `firmware/LICENSE`.
-* `verilog/cpu6502.v`: (C) Arlet Ottens, notice kept in the file.
-* Video sync, font and text screen: from
-  [mango_one](https://github.com/VinCBR900/mango_one) and 8bitworkshop.
+Everything not listed here is Copyright (c) 2026 Vincent Crabtree under the
+[MIT License](LICENSE).
+
+| File or part | From | Licence |
+|---|---|---|
+| `firmware/pBASIC65c02.asm`, `demo.asm` | [65c02-Tiny-BASIC](https://github.com/VinCBR900/65c02-Tiny-BASIC), Vincent Crabtree | MIT |
+| `verilog/cpu6502.v` | [verilog-6502](https://github.com/Arlet/verilog-6502), (C) Arlet Ottens | his own notice, in the file |
+| `verilog/hvsync_generator.v`, `font_cp437_8x8.v` | [8bitworkshop](https://github.com/sehugg/8bitworkshop) examples, Steven Hugg, via [mango_one](https://github.com/VinCBR900/mango_one) | CC0 1.0 |
+| `verilog/signetics_term.v` | adapted from [sehugg/mango_one](https://github.com/sehugg/mango_one) via [mango_one](https://github.com/VinCBR900/mango_one) | original CC0 1.0 |
+| Library symbols in the schematic | [KiCad libraries](https://gitlab.com/kicad/libraries/kicad-symbols) | CC BY-SA 4.0 with design exception |
 
 ## History
 
+* 2.1 (2026-12-31): copyright, licence and repository URL in the files,
+  `LICENSE` at the top level. No change to the hardware or the ROM images.
 * 2.0 (2026-12-30): 8 TTL packages, down from 9, with a serial port and address
   decoding added. JK flip-flops drive the clock and nibble select, RAM writes
   are stretched to 1.5 us so the address latch is gone, and A8 is dropped from

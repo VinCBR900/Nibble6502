@@ -1,6 +1,12 @@
 // =============================================================================
 // signetics_term.v  --  32 column scrolling text screen
-// Version : 1.0
+// Version : 1.1
+// Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+// https://github.com/VinCBR900/Nibble6502
+// Origin  : adapted from signetics_term in mango1.v,
+//           https://github.com/VinCBR900/mango_one, a fork of
+//           https://github.com/sehugg/mango_one by Steven Hugg (CC0 1.0).
+//           The copyright above covers the changes.
 // Usage   : `include from nibble6502.v after font_cp437_8x8.v.  Pulse te with a
 //           character in ti: 10 = new line, 8 = rub out, 32 and up are shown,
 //           others (including CR) are ignored.  New input is ignored for the 32
@@ -8,6 +14,7 @@
 //           Adapted from mango_one (github.com/VinCBR900/mango_one): new line
 //           is LF, and a line of exactly 32 characters gives one new line.
 // History : 1.0  2026-12-30  First release.
+//           1.1  2026-12-31  Copyright, licence and repository URL added.
 // =============================================================================
 `ifndef SIGNETICS_TERM_H
 `define SIGNETICS_TERM_H

@@ -1,9 +1,18 @@
 /*
- * nibble6502 copy, from github.com/VinCBR900/mango_one (Version 1.0, 2026-12-30).
- * Usage : RDY is a clock enable, high for the last clock of each CPU cycle.
- *         DI must hold the previous cycle's read data for the whole cycle.
- * Changes: DIMUX = DI (the core's own RDY data hold is not used); the unused
- *         cpu6502_test_top module is removed.  Nothing else is changed.
+ * File    : cpu6502.v  --  6502 CPU core
+ * Version : 1.1
+ * Usage   : `include from board.v.  RDY is a clock enable, high for the last
+ *           clock of each CPU cycle.  DI must hold the previous cycle's read
+ *           data for the whole cycle.
+ * Origin  : verilog-6502 by Arlet Ottens, https://github.com/Arlet/verilog-6502
+ *           (C) Arlet Ottens.  His notice below is the licence for this file;
+ *           the repository's MIT LICENSE does not apply to it.
+ *           Copied from https://github.com/VinCBR900/mango_one
+ * Repo    : https://github.com/VinCBR900/Nibble6502
+ * Changes : DIMUX = DI (the core's own RDY data hold is not used); the unused
+ *           cpu6502_test_top module is removed.  Nothing else is changed.
+ * History : 1.0  2026-12-30  nibble6502 copy.
+ *           1.1  2026-12-31  Origin, licence and repository URL added.
  */
 
 /* verilator lint_off CASEX */

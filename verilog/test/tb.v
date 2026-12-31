@@ -1,12 +1,15 @@
 // =============================================================================
 // tb.v  --  Icarus test bench for board.v: serial terminal on rxd/txd
-// Version : 1.0
+// Version : 1.1
+// Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+// https://github.com/VinCBR900/Nibble6502
 // Usage   : run by test_board.py.  Plusargs:
 //             +IN=file    bytes to type (default: none)
 //             +TICKS=n    clocks to run (2 MHz)
 //             +LOG=file   one "pc tick" line per instruction
 //           TXD is written to out.txt.
 // History : 1.0  2026-12-30  First release.
+//           1.1  2026-12-31  Copyright, licence and repository URL added.
 // =============================================================================
 `timescale 1ns/1ns
 `include "board.v"

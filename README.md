@@ -6,12 +6,13 @@ files listed under [Credits](#credits-and-licences).
 <https://github.com/VinCBR900/Nibble6502>
 
 Based on the Acorn Electron concept but implemented with SRAM, this design uses implements a small 6502 computer whose only RAM is **one 1K x 4 bit SRAM**, implemented as
-512 bytes. The 6502 is clocked at 1Mhz and each RAM access requires two transparent 2114 accesses. A 2716 EPROM holds pBASIC, a
-serial driver and a BASIC Mandelbrot demo. The repo has the KiCad hardware design and
-a Verilog version of the same board that runs in 8bitworkshop.
+512 bytes. The 6502 is clocked at 1Mhz and each RAM access requires two  nibble accesses. A 2716 EPROM holds pBASIC (my very small Tiny BASIC subset), a
+serial driver and a BASIC Mandelbrot demo. The repo documents the KiCad hardware and
+a Verilog version that runs in 8bitworkshop.
 
-**Status: nothing has been actually built.** Everything here is checked in simulation.
-RAM writes hold the CPU clock high for longer than the 6502 data sheet allows,
+**Status: nothing has been actually built.** 
+Everything here is checked in simulation.
+Writes to RAM hold the CPU clock high longer than the 6502 data sheet technically allows, like the BBC micro. 
 see [Risks](#risks-to-check-on-the-bench).
 
 ## Try it in 8bitworkshop
@@ -316,11 +317,10 @@ With a 40/60 % clock the 150 ns part passes every corner.
    clock is far slower, below about 100 kHz
    ([Wilson Mines](https://wilsonminesco.com/6502primer/ClkGen.html)), and the
    BBC Micro [stretches its 6502's clock](https://beebwiki.mdfs.net/Cycle_stretching).
-   No data sheet promises it, and the simulation cannot show it. If writes
-   fail, try another make of CPU, or a CMOS 65C02, which is designed to have
-   its clock held (a WDC W65C02S is not a drop-in part: leave pin 1 open and
-   tie pin 36 high). Version 1.3 in `archive/` keeps a standard clock, at the
-   cost of one more TTL package, a tighter write margin and no serial port.
+   Simulation cannot show it. If writes
+   fail, a CMOS 65C02, which is designed to have
+   its clock held, can be used. (Note WDC W65C02S is not a drop-in part: leave pin 1 open and
+   tie pin 36 high). Version 1.3 in `archive/` keeps a standard clock using an extra Address latch, a tighter write margin, but has no serial port yet.
 2. **End of each write.** `/WE` must rise before `NSEL` changes. The smallest
    simulated margin is 4 ns and datasheets do not guarantee it. Check U3 pin 10
    against pin 5.
@@ -330,7 +330,7 @@ With a 40/60 % clock the 150 ns part passes every corner.
 
 ## Limits of this work
 
-* Nothing has been built. The timing simulation uses my own delay models and a
+* No real hardware builds - The timing simulation uses my own delay models and a
   bus-level 6502 model.
 * 74LS10 and 74LS244 delays are the usual LS figures, not checked against a
   datasheet.
@@ -360,13 +360,7 @@ Everything not listed here is Copyright (c) 2026 Vincent Crabtree under the
 
 ## History
 
-* 2.2 (2026-12-31): Verilog chip models
-  split from `chips.v` into one file each. No change to the hardware or the ROM
-  images.
-* 2.1 (2026-12-31): copyright, licence and repository URL in the files,
-  `LICENSE` at the top level. No change to the hardware or the ROM images.
-* 2.0 (2026-12-30): 8 TTL packages, down from 9, with a serial port and address
-  decoding added. JK flip-flops drive the clock and nibble select, RAM writes
-  are stretched to 1.5 us so the address latch is gone, and A8 is dropped from
-  the RAM. Firmware and Verilog computer added.
-* 1.0 to 1.3 (2026-12-28 and 29): first design, in `archive/`.
+* 2026-12-30/31: 8 TTL packages (was 9) now with serial port and address
+  decoding. JK flip-flops drive the clock and nibble select, RAM writes
+  stretched to 1.5 us to remove address latch; A8 dropped from SRAM. Firmware and Verilog computer added.
+* 2026-12-28/29: first PoC test design, in `archive/`.

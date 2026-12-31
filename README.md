@@ -278,8 +278,6 @@ margins; `hardware/sim` does the timing.
 | Verilator `--lint-only -Wall` (8bitworkshop's options) | no warnings |
 | 8bitworkshop's compiler and simulator, run from Node | boots, takes commands, draws the demo correctly |
 
-It has **not** been tried in a web browser.
-
 Timing sweep, delay-annotated netlist, clock high time 45/50/55 % (corners
 passed):
 
@@ -355,8 +353,8 @@ Everything not listed here is Copyright (c) 2026 Vincent Crabtree under the
 
 | File or part | From | Licence |
 |---|---|---|
-| `firmware/pBASIC65c02.asm`, `demo.asm` | [65c02-Tiny-BASIC](https://github.com/VinCBR900/65c02-Tiny-BASIC), Vincent Crabtree | MIT |
-| `verilog/cpu6502.v` | [verilog-6502](https://github.com/Arlet/verilog-6502), (C) Arlet Ottens | his own notice, in the file |
+| `firmware/pBASIC65c02.asm`, `demo.asm` | [65c02-Tiny-BASIC](https://github.com/VinCBR900/65c02-Tiny-BASIC), (c) Vincent Crabtree | MIT |
+| `verilog/cpu6502.v` | [verilog-6502](https://github.com/Arlet/verilog-6502), (c) Arlet Ottens | his own notice, in the file |
 | `verilog/hvsync_generator.v`, `font_cp437_8x8.v` | [8bitworkshop](https://github.com/sehugg/8bitworkshop) examples, Steven Hugg, via [mango_one](https://github.com/VinCBR900/mango_one) | CC0 1.0 |
 | `verilog/signetics_term.v` | adapted from [sehugg/mango_one](https://github.com/sehugg/mango_one) via [mango_one](https://github.com/VinCBR900/mango_one) | original CC0 1.0 |
 | Library symbols in the schematic | [KiCad libraries](https://gitlab.com/kicad/libraries/kicad-symbols) | CC BY-SA 4.0 with design exception |

@@ -1,6 +1,6 @@
 // =============================================================================
 // board.v  --  the nibble6502 board, wired chip for chip as the schematic
-// Version : 1.1
+// Version : 1.2
 // Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
 // https://github.com/VinCBR900/Nibble6502
 // Usage   : `include from nibble6502.v.  clk = 2 MHz (one tick = 500 ns).
@@ -9,11 +9,20 @@
 //           of each bus cycle and reads the data bus captured at that moment.
 // History : 1.0  2026-12-30  First release, hardware 2.0.
 //           1.1  2026-12-31  Copyright, licence and repository URL added.
+//           1.2  2026-12-31  One `include per chip file, in place of chips.v.
 // =============================================================================
 `ifndef BOARD_H
 `define BOARD_H
 `include "cpu6502.v"
-`include "chips.v"
+`include "ttl_74ls76a.v"
+`include "ttl_74ls27.v"
+`include "ttl_74ls10.v"
+`include "ttl_74ls138.v"
+`include "ttl_74ls257.v"
+`include "ttl_74ls173.v"
+`include "ttl_74ls244.v"
+`include "ram_2114.v"
+`include "rom_2716.v"
 
 // Module nibble_board.  In: clk, reset, rxd.  Out: txd.  Clobbers: RAM.
 module nibble_board(clk, reset, rxd, txd);

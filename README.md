@@ -1,6 +1,6 @@
 # nibble6502
 
-Version 2.1, 2026-12-31
+Version 2.2, 2026-12-31
 
 Copyright (c) 2026 Vincent Crabtree. [MIT License](LICENSE), except the borrowed
 files listed under [Credits](#credits-and-licences).
@@ -41,8 +41,8 @@ RU
 |---|---|
 | `hardware/` | `design.py` (the netlist, edit this), `build.py`, `netlist.txt`, `kicad/` (project, schematic, PDF, netlist export), `sim/` (timing simulation) |
 | `firmware/` | pBASIC, serial driver, demo and test ROM sources, built images, tests |
-| `verilog/` | The same board in Verilog, one module per chip type |
-| `archive/` | Versions 1.0 to 2.0, for comparison only |
+| `verilog/` | The same board in Verilog, one file per chip type (`ttl_*.v`, `ram_2114.v`, `rom_2716.v`), wired by `board.v` |
+| `archive/` | Versions 1.0 to 2.1, for comparison only |
 
 ## Hardware
 
@@ -120,6 +120,7 @@ ns           0                   500                 1000
 
 CLK2         __________/‾‾‾‾‾‾‾‾‾\_________/‾‾‾‾‾‾‾‾‾\_____
 PHI0, PHI2   ____________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_____
+RDY          ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾
 A0-A15       ------------<          address           >----
 /RDRAM       ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\__________________/‾‾‾‾
 NSEL (A0)    _______________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_____
@@ -139,6 +140,7 @@ ns           0                   500                 1000                1500
 
 CLK2         __________/‾‾‾‾‾‾‾‾‾\_________/‾‾‾‾‾‾‾‾‾\_________/‾‾‾‾‾‾‾‾‾\_____
 PHI0, PHI2   ____________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_____
+RDY          ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾
 A0-A15       ------------<                    address                     >----
 WP           ____________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_____
 HOLD_N       ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\___________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾
@@ -147,6 +149,9 @@ D0-D7        ----------------------------<         CPU write data         >----
 /WE          ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_________/‾‾‾‾‾‾‾‾‾\_________/‾‾‾‾‾
 2114 I/O     -------------------------------< D0-D3 >-----------< D4-D7 >------
 ```
+
+`RDY` is high in both diagrams: the board ties it high through R2 and never
+uses it. The write cycle is lengthened by holding PHI0, not by `RDY`.
 
 Address is valid at most 300 ns after PHI2 falls. CPU write data is valid at
 most 200 ns after PHI2 rises.
@@ -256,7 +261,7 @@ of the picture is noise. A real board should take about 6 minutes to draw it.
 ## Verilog model
 
 `verilog/board.v` wires one module per TTL, RAM and ROM chip the same way as the
-schematic. `clk` is the 2 MHz oscillator. The CPU is Arlet Ottens' `cpu6502`
+schematic. Each chip model is in its own file. `clk` is the 2 MHz oscillator. The CPU is Arlet Ottens' `cpu6502`
 core with one line changed, clocked once per CPU cycle through `RDY`.
 
 `serial_bridge.v` turns the 8bitworkshop keyboard into serial frames on RXD and
@@ -361,6 +366,9 @@ Everything not listed here is Copyright (c) 2026 Vincent Crabtree under the
 
 ## History
 
+* 2.2 (2026-12-31): `RDY` added to the timing diagrams; the Verilog chip models
+  split from `chips.v` into one file each. No change to the hardware or the ROM
+  images.
 * 2.1 (2026-12-31): copyright, licence and repository URL in the files,
   `LICENSE` at the top level. No change to the hardware or the ROM images.
 * 2.0 (2026-12-30): 8 TTL packages, down from 9, with a serial port and address

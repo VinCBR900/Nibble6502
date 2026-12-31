@@ -120,7 +120,6 @@ ns           0                   500                 1000
 
 CLK2         __________/‾‾‾‾‾‾‾‾‾\_________/‾‾‾‾‾‾‾‾‾\_____
 PHI0, PHI2   ____________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_____
-RDY          ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾
 A0-A15       ------------<          address           >----
 /RDRAM       ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\__________________/‾‾‾‾
 NSEL (A0)    _______________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_____
@@ -140,7 +139,6 @@ ns           0                   500                 1000                1500
 
 CLK2         __________/‾‾‾‾‾‾‾‾‾\_________/‾‾‾‾‾‾‾‾‾\_________/‾‾‾‾‾‾‾‾‾\_____
 PHI0, PHI2   ____________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_____
-RDY          ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾
 A0-A15       ------------<                    address                     >----
 WP           ____________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\_____
 HOLD_N       ‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾\___________________/‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾‾
@@ -165,9 +163,8 @@ most 200 ns after PHI2 rises.
 | $8000-$BFFF | serial port: read D7 = RXD, write D0 = TXD |
 | $C000-$FFFF | 2716, repeats every 2K (image built for $F800-$FFFF) |
 
-Because A8 is not connected, page 1 is the same RAM as page 0, and page 3 the
-same as page 2. This means page 0 is used for both ZP and stack. The stack grows down through the unused top of page 0, and
-pages 2 and 3 give a second 256 bytes.
+Because A8 is not connected, pages 0 and 1 are teh same and pages 2 and 3 the same.  This means page 0 is used for both ZP and stack. The stack grows down through the unused top of page 0, and
+pages 2 and 3 are teh same additional 256 bytes for program store.
 
 ### RAM speed calculation
 

@@ -1,11 +1,14 @@
 // =============================================================================
 // nibble6502.v  --  the nibble6502 computer for the 8bitworkshop Verilog IDE
-// Version : 1.0
+// Version : 1.1
+// Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+// https://github.com/VinCBR900/Nibble6502
 // Usage   : open this file in 8bitworkshop (platform "verilog").  clk runs the
 //           board as its 2 MHz oscillator.  Type at the screen: LI lists the
 //           demo, RU runs it, ESC is Ctrl-C.  Letters are sent in capitals.
 //           The ROM (rom_init.vh) is the same image as firmware/pbasic.bin.
 // History : 1.0  2026-12-30  First release, hardware 2.0.
+//           1.1  2026-12-31  Copyright, licence and repository URL added.
 // =============================================================================
 `include "hvsync_generator.v"
 `include "font_cp437_8x8.v"

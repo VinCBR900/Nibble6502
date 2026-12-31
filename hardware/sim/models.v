@@ -1,5 +1,7 @@
 // File    : models.v
-// Version : 2.0
+// Version : 2.1
+// Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+// https://github.com/VinCBR900/Nibble6502
 // Purpose : Delay-annotated models of the parts in design.py, ports named by
 //           package pin number, plus a 6502 bus-functional model.
 // Usage   : compiled by sim.py with the generated top.v.  Plusargs:
@@ -25,6 +27,7 @@
 //                            RAM, and checks the length of every bus cycle.
 //                            200 ns RAM figures are the 2114AL-4 data sheet
 //                            values (tW, tDW 120, tWR 0, tOTW 50).
+//           2.1  2026-12-31  Copyright, licence and repository URL added.
 `timescale 1ns/1ps
 
 // Module cfg.  In: plusargs.  Out: settings, counters and margins, shared.

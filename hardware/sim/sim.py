@@ -1,6 +1,8 @@
 """
 File    : sim.py
-Version : 2.0
+Version : 2.1
+Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+https://github.com/VinCBR900/Nibble6502
 Purpose : Generate a Verilog top level directly from design.PARTS and run it
           against the delay models in models.v over timing corners.
 Usage   : python3 sim/sim.py            full sweep (Icarus Verilog, minutes)
@@ -12,6 +14,7 @@ History : 1.0  2026-12-28  First release.
                            temporary file names.
           2.0  2026-12-30  Design 2.0 parts; drives RXD; quick mode; the
                            ROM-resident-code case is no longer needed.
+          2.1  2026-12-31  Copyright, licence and repository URL added.
 """
 import itertools
 import os

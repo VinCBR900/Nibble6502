@@ -1,11 +1,14 @@
 """
 File    : verify.py
-Version : 2.0
+Version : 2.1
+Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+https://github.com/VinCBR900/Nibble6502
 Purpose : Run test.bin on the board model: clean (result, serial report and
           echo), then with each stuck data, address or nibble-select line.
 Usage   : python3 verify.py            (pip install py65; make first)
 History : 1.0  2026-12-29  First release.
           2.0  2026-12-30  Hardware 2.0 map, uses bench.py, checks serial.
+          2.1  2026-12-31  Copyright, licence and repository URL added.
 """
 import os
 import sys

@@ -1,10 +1,13 @@
 """
 File    : test_board.py
-Version : 1.0
+Version : 1.1
+Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+https://github.com/VinCBR900/Nibble6502
 Purpose : Check board.v with Icarus Verilog against the instruction-level model
           in firmware/bench.py, then type at it over the serial pins.
 Usage   : python3 verilog/test/test_board.py      (needs py65 and iverilog)
 History : 1.0  2026-12-30  First release.
+          1.1  2026-12-31  Copyright, licence and repository URL added.
 """
 import os
 import subprocess

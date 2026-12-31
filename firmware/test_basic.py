@@ -1,11 +1,14 @@
 """
 File    : test_basic.py
-Version : 1.0
+Version : 1.1
+Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+https://github.com/VinCBR900/Nibble6502
 Purpose : Run pbasic.bin on the board model: boot, demo, line entry, ASK,
           Ctrl-C, long lines, pasting and baud rate error.  --full also runs
           the Mandelbrot demo to the end (several minutes).
 Usage   : python3 test_basic.py [--full]        (pip install py65; make first)
 History : 1.0  2026-12-30  First release.
+          1.1  2026-12-31  Copyright, licence and repository URL added.
 """
 import os
 import random

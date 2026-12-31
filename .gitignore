@@ -1,0 +1,9 @@
+# .gitignore for nibble6502  --  Version 1.1
+# Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+# https://github.com/VinCBR900/Nibble6502
+# History: 1.0  2026-12-30  First release.
+#          1.1  2026-12-31  Header added.
+firmware/tools/
+__pycache__/
+*.LST
+*.vvp

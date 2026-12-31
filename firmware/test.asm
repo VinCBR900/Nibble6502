@@ -1,6 +1,8 @@
 ; =============================================================================
 ; test.asm  --  power-on self test ROM for the nibble6502 board (2716)
-; Version : 2.0
+; Version : 2.1
+; Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+; https://github.com/VinCBR900/Nibble6502
 ; Usage   : asm65c02 test.asm -o test.bin -r $F800-$FFFF     (see Makefile)
 ;           Tests RAM, stack/BRK and code run from RAM.  On a pass it sends
 ;           "PASS" at 9600 8N1 and then echoes what is typed.
@@ -14,6 +16,7 @@
 ; History : 1.0  2026-12-29  First release.
 ;           2.0  2026-12-30  Map for hardware 2.0 (A8 ignored, pages 0 and 2),
 ;                            serial report and echo, asm65c02 syntax.
+;           2.1  2026-12-31  Copyright, licence and repository URL added.
 ; =============================================================================
          .opt proc6502
 

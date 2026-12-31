@@ -1,6 +1,8 @@
 ; =============================================================================
 ; serial.asm  --  bit-banged 9600 8N1 serial port for the nibble6502 board
-; Version : 1.0
+; Version : 1.1
+; Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+; https://github.com/VinCBR900/Nibble6502
 ; Usage   : .include from a ROM source (see pBASIC65c02.asm, test.asm).
 ;           RXD is wired to /IRQ and reads back on bit 7 of PORT; TXD is bit 0
 ;           written to PORT.  CPU clock 1 MHz, 104 cycles per bit.
@@ -16,6 +18,7 @@
 ;           Half duplex: SER_PUT masks interrupts while it sends, so a
 ;           character that arrives during transmission is lost or garbled.
 ; History : 1.0  2026-12-30  First release.
+;           1.1  2026-12-31  Copyright, licence and repository URL added.
 ; =============================================================================
 PORT    = $8000
 BITLOOP = 18                    ; delay count giving 104 cycles per bit

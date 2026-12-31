@@ -1,11 +1,14 @@
 // =============================================================================
 // serial_bridge.v  --  8bitworkshop keyboard and screen to the serial pins
-// Version : 1.0
+// Version : 1.1
+// Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+// https://github.com/VinCBR900/Nibble6502
 // Usage   : `include from nibble6502.v.  Plays the part of the terminal on J2:
 //           each key becomes a 9600 8N1 frame on rxd (ESC sends Ctrl-C), and
 //           frames on txd are decoded and passed to the screen.
 //           clk = 2 MHz, so one bit is 208 clocks.
 // History : 1.0  2026-12-30  First release.
+//           1.1  2026-12-31  Copyright, licence and repository URL added.
 // =============================================================================
 `ifndef SERIAL_BRIDGE_H
 `define SERIAL_BRIDGE_H

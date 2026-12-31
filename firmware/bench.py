@@ -1,11 +1,14 @@
 """
 File    : bench.py
-Version : 1.0
+Version : 1.1
+Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+https://github.com/VinCBR900/Nibble6502
 Purpose : Instruction-level model (py65) of the nibble6502 board with a serial
           terminal on RXD/TXD.  Time is in microseconds: one per CPU cycle plus
           0.5 for every RAM write (the stretched write cycle).
 Usage   : imported by test_basic.py and verify.py      (pip install py65)
 History : 1.0  2026-12-30  First release.
+          1.1  2026-12-31  Copyright, licence and repository URL added.
 """
 import random
 

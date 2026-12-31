@@ -1,6 +1,10 @@
 ; =============================================================================
 ; demo.asm  --  Mandelbrot demo program for pBASIC on the nibble6502 board
-; Version : 1.0
+; Version : 1.1
+; Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
+; https://github.com/VinCBR900/Nibble6502
+; Origin  : the showcase program in pBASIC65c02.asm, by the same author,
+;           https://github.com/VinCBR900/65c02-Tiny-BASIC (MIT).
 ; Usage   : .include from board.asm.  DEMO_LOAD copies DEMO..DEMO_END to PROG.
 ;           Lines 620-860 of the pBASIC showcase with PRINT and GOTO cut to two
 ;           letters and most spaces removed: 287 of the 352 byte store.
@@ -8,6 +12,7 @@
 ;           squares overflow 16 bits and part of the picture is noise.
 ;           Stored as typed: <lineno_lo>,<lineno_hi>,text,CR.
 ; History : 1.0  2026-12-30  First release.
+;           1.1  2026-12-31  Copyright, licence and repository URL added.
 ; =============================================================================
 DEMO:
          .DB $6C,$02,"I=-32",CR                               ; 620 I=-32

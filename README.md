@@ -355,7 +355,7 @@ Everything not listed here is Copyright (c) 2026 Vincent Crabtree under the
 
 | File or part | From | Licence |
 |---|---|---|
-| `firmware/pBASIC65c02.asm`, `demo.asm` | [65c02-Tiny-BASIC](https://github.com/VinCBR900/65c02-Tiny-BASIC), (c) Vincent Crabtree | MIT |
+| `firmware/pBASIC65c02.asm`, `demo.asm` | [65c02-Tiny-BASIC](https://github.com/VinCBR900/65c02-Tiny-BASIC), (c) V Crabtree | MIT |
 | `verilog/cpu6502.v` | [verilog-6502](https://github.com/Arlet/verilog-6502), (c) Arlet Ottens | his own notice, in the file |
 | `verilog/hvsync_generator.v`, `font_cp437_8x8.v` | [8bitworkshop](https://github.com/sehugg/8bitworkshop) examples, Steven Hugg, via [mango_one](https://github.com/VinCBR900/mango_one) | CC0 1.0 |
 | `verilog/signetics_term.v` | adapted from [sehugg/mango_one](https://github.com/sehugg/mango_one) via [mango_one](https://github.com/VinCBR900/mango_one) | original CC0 1.0 |
@@ -363,7 +363,7 @@ Everything not listed here is Copyright (c) 2026 Vincent Crabtree under the
 
 ## History
 
-* 2.2 (2026-12-31): `RDY` added to the timing diagrams; the Verilog chip models
+* 2.2 (2026-12-31): Verilog chip models
   split from `chips.v` into one file each. No change to the hardware or the ROM
   images.
 * 2.1 (2026-12-31): copyright, licence and repository URL in the files,

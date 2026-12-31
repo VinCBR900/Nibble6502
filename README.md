@@ -1,21 +1,16 @@
 # nibble6502 - a Minimal 6502 SBC with 1k x 4 bit SRAM for memory
 
-Version 2.2, 2026-12-31
-
 Copyright (c) 2026 Vincent Crabtree. [MIT License](LICENSE), except the borrowed
 files listed under [Credits](#credits-and-licences).
 
 <https://github.com/VinCBR900/Nibble6502>
 
-Based on the Acorn Electron concept but implemented with SRAM, this design uses a 1 MHz NMOS 6502 computer whose only RAM is **one 1K x 4 bit SRAM**, used as
-512 bytes. Each 6502 RAM access is two 2114 accesses. A 2716 holds pBASIC, a
-serial driver and a Mandelbrot demo. The repo has the KiCad hardware design and
+Based on the Acorn Electron concept but implemented with SRAM, this design uses implements a small 6502 computer whose only RAM is **one 1K x 4 bit SRAM**, implemented as
+512 bytes. The 6502 is clocked at 1Mhz and each RAM access requires two transparent 2114 accesses. A 2716 EPROM holds pBASIC, a
+serial driver and a BASIC Mandelbrot demo. The repo has the KiCad hardware design and
 a Verilog version of the same board that runs in 8bitworkshop.
 
-**Requires 150 ns (2114AL-3) or faster - A 200, 300 or 450 ns part
-will not work reliably.**
-
-**Status: nothing has been built yet.** Everything here is checked in simulation.
+**Status: nothing has been actually built.** Everything here is checked in simulation.
 RAM writes hold the CPU clock high for longer than the 6502 data sheet allows,
 see [Risks](#risks-to-check-on-the-bench).
 
@@ -54,7 +49,7 @@ RU
 | X1 | 2 MHz TTL oscillator | clock |
 | U1 | 6502 (1 MHz NMOS) | CPU |
 | U2 | 2716 | ROM |
-| U3 | 2114AL-3 | RAM |
+| U3 | 2114AL-3 150ns| SRAM |
 | U4 | **74LS76A** dual JK | PHI0 and nibble select |
 | U5 | 74LS27 | write decode, clock delay |
 | U6 | 74LS10 | write stretch, /WE |
@@ -65,12 +60,13 @@ RU
 | U11 | 74LS173 | low nibble read latch |
 | J2 | 3 pins: 1 GND, 2 TXD, 3 RXD | serial, TTL levels |
 
-U4 must be an edge-triggered **74LS76A**. The plain 7476 is pulse-triggered and
-is not a substitute. The schematic is in `hardware/kicad/nibble6502.pdf`.
+U3 must be 150ns speed grade or faster.
+
+The schematic is in `hardware/kicad/nibble6502.pdf`.
 
 ### How it works
 
-The 2 MHz clock makes 500 ns slots. A read takes two slots (1 us). A RAM write
+A 2 MHz clock gives 500 ns slots. A read takes two slots (1 us). A RAM write
 takes three (1.5 us).
 
 * U4 FF1 is PHI0. It toggles each slot and holds while `HOLD_N` is low.

@@ -247,19 +247,6 @@ driver, loader and demo at $F800.
 | Demo program | 287 |
 | **Total** | **1492** |
 
-It does **not fit one 2758** (1K x 8). With no demo, no Ctrl-C and no line
-length limit it would still be 106 bytes over.
-
-**Two 2758s** would do, as the code already splits at $FC00. This is a
-suggestion that has not been drawn or simulated:
-
-* Burn bytes 0-1023 of `pbasic.bin` into the low part, 1024-2047 into the high.
-* A0-A9, data and `/ROMOE` to both.
-* Low part `/CE` = A10. High part `/CE` = not A10, from the spare 74LS10 gate
-  (A10 to U6 pins 9, 10, 11; output pin 8).
-* Pin 19 of each to ground (Intel 2758; check the data sheet for suffixed
-  parts).
-
 ### Demo
 
 The Mandelbrot lines of the upstream showcase, shortened to 2-letter keywords.

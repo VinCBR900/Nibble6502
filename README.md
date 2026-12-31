@@ -1,12 +1,13 @@
-# nibble6502
+# nibble6502 - a Minimal 6502 SBC with 1k x 4 bit SRAM for memory
 
 Version 2.2, 2026-12-31
 
 Copyright (c) 2026 Vincent Crabtree. [MIT License](LICENSE), except the borrowed
 files listed under [Credits](#credits-and-licences).
+
 <https://github.com/VinCBR900/Nibble6502>
 
-Based on the Acorn Electron concept but implemented with SRAM, this design is a 1 MHz NMOS 6502 computer whose only RAM is **one 2114 (1K x 4 SRAM)**, used as
+Based on the Acorn Electron concept but implemented with SRAM, this design uses a 1 MHz NMOS 6502 computer whose only RAM is **one 1K x 4 bit SRAM**, used as
 512 bytes. Each 6502 RAM access is two 2114 accesses. A 2716 holds pBASIC, a
 serial driver and a Mandelbrot demo. The repo has the KiCad hardware design and
 a Verilog version of the same board that runs in 8bitworkshop.
@@ -163,8 +164,8 @@ most 200 ns after PHI2 rises.
 | $8000-$BFFF | serial port: read D7 = RXD, write D0 = TXD |
 | $C000-$FFFF | 2716, repeats every 2K (image built for $F800-$FFFF) |
 
-Because A8 is not connected, pages 0 and 1 are teh same and pages 2 and 3 the same.  This means page 0 is used for both ZP and stack. The stack grows down through the unused top of page 0, and
-pages 2 and 3 are teh same additional 256 bytes for program store.
+Because A8 is not connected, pages 0 and 1 are the same and pages 2 and 3 the same.  This means page 0 is used for both ZP and stack. The stack grows down through the unused top of page 0, and
+pages 2 and 3 are the same, used only for BASIC program store.
 
 ### RAM speed calculation
 

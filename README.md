@@ -26,7 +26,7 @@ cheap RAM and CPU. **Version 2, the 2148 / 6502A board, came second** (January
 | | Version 1: 2114 (first) | Version 2: 2148 (second) |
 |---|---|---|
 | Folders | `hardware/`, `firmware/`, `verilog/` | `hardware_2148/`, `firmware_2148/`, `verilog_2148/` |
-| CPU | 6502 (1 MHz part) at 1 MHz | 6502A (2 MHz part) at 1 MHz |
+| CPU | 6502 (1 MHz part) at 1 MHz | 6502A (2 MHz part) at 1 MHz; see [CPU options](#cpu-options-for-version-2) |
 | RAM | 2114AL-3, 150 ns | 2148H, 70 ns or faster |
 | Oscillator | 2 MHz | 4 MHz |
 | TTL packages | 8 | 5 |
@@ -48,6 +48,8 @@ Which to build:
 * **Version 2** has three fewer TTL chips and a clock within the data sheet. It
   needs faster, dearer parts, and its serial transmit is the less conventional
   circuit.
+* **No 6502A?** Version 2 also runs with an ordinary 1 MHz 6502 at half speed.
+  See [CPU options](#cpu-options-for-version-2).
 
 ## Try it in 8bitworkshop
 
@@ -239,7 +241,7 @@ latch and its input buffer.
 | Ref | Part | Job |
 |---|---|---|
 | X1 | 4 MHz TTL oscillator | clock |
-| U1 | 6502A (run at 1 MHz) | CPU |
+| U1 | 6502A run at 1 MHz (see [CPU options](#cpu-options-for-version-2)) | CPU |
 | U2 | 2716 | ROM |
 | U3 | 2148H, 70 ns or faster | SRAM |
 | U4 | 74LS76A dual JK | PHI0 and quadrature clock |
@@ -338,7 +340,8 @@ The tight path is the high nibble read, from `NSEL` rising to PHI2 falling.
 
 So 70 ns fits and 100 ns does not, which rules out the 2114. A 1 MHz 6502 does not
 work either: with its limits this budget falls to 40 ns, and in simulation every
-RAM write fails the data set-up time.
+RAM write fails the data set-up time. All of this is at full speed; a slower
+oscillator changes it (below).
 
 ### Serial port
 
@@ -362,6 +365,77 @@ What follows from that:
   code would be.
 * The adapter on J2 needs a high impedance input (CMOS or USB serial). The 10k
   resistor cannot drive a TTL or 1488 input.
+
+### CPU options for version 2
+
+A 6502A can be hard to find. Other choices, all checked in simulation only:
+
+| CPU | Changes to the board | CPU clock | Serial | Timing simulation |
+|---|---|---|---|---|
+| A 6502A of any make (MCS6502A, SY6502A, R6502AP, UM6502A) or a 6502B | none | 1 MHz | 9600 | passes, with MOS 6502A limits |
+| 1 MHz NMOS 6502 | 2 MHz oscillator, C15 4n7 | 500 kHz | 4800 | passes |
+| Rockwell R65C02, 2 MHz or faster | none | 1 MHz | 9600 | passes, but see the two points below |
+| WDC W65C02S | not suitable as drawn | | | fails |
+
+#### 1 MHz 6502 at half speed
+
+Fit a 2 MHz oscillator as X1, the same part version 1 uses. The 6502 then has
+twice as long for everything.
+
+* The same ROM works. Serial timing is counted in CPU cycles, so the port runs at
+  4800 baud instead of 9600.
+* Change C15 to 4n7, so that the TXD filter behaves as it does at full speed.
+* The demo takes about 11 minutes.
+* The MOS data sheet gives 50 kHz as the minimum clock frequency.
+* The RAM can be slow too: **a 2114AL-3 also passes every corner**. Version 1's
+  CPU, RAM and oscillator then run on version 2's five TTL chips, with no clock
+  stretching, at half the speed.
+
+The schematic shows the full speed values. Run `python3 sim/sim.py half` in
+`hardware_2148/` for the sweep.
+
+#### R65C02
+
+Same pinout and TTL logic levels, and the firmware tests pass on a 65C02 CPU
+model. Its data sheet does not guarantee two things
+(`python3 sim/sim.py cmos` shows both):
+
+* PHI1 may rise up to 20 ns before PHI2 falls. The read buffers then let go
+  early and stray bus capacitance has to hold the data.
+* Its PHI2 output must lag its clock input a little, or the address can change
+  before the second write pulse ends. With a 20 ns lag it passes; the data sheet
+  gives no minimum.
+
+Serial receive relies on `CLI` taking effect one instruction late. I expect CMOS
+parts to behave as NMOS ones do here, but have not confirmed it, so try receive
+first. A CMOS CPU is also later than the late 1970s.
+
+#### W65C02S
+
+The 65C02 still made today, but **not a drop-in part**. Pin changes, the same on
+both boards:
+
+| CPU pin | W65C02S signal | On these boards | Change to |
+|---|---|---|---|
+| 1 | VPB, an output | wired to ground | disconnect from ground, leave open |
+| 36 | BE, an input | not connected | wire to +5 V |
+| 2 | RDY, input and output | shares R2 with pins 6, 38 and U4 | its own 3k3 to +5 V |
+
+* Pin 1 left as it is shorts an output to ground. Other CPUs have ground on this
+  pin, so fit a link if one board is to take both.
+* Pin 36 can stay wired to +5 V for other CPUs, which leave it unconnected.
+* Pin 2 matters because `WAI` pulls RDY low, which on the shared wire would also
+  pull U4 inputs low and upset the clock.
+
+The schematics do not include these changes, and they are not enough on their
+own:
+
+* The part asks for 3.5 V as a high on the data bus and 4.6 V on clock, IRQ and
+  reset. LS TTL, the 2716 and the RAM do not guarantee that.
+* Version 2 times its read buffers from PHI1 (pin 3), and WDC no longer specifies
+  or tests that output's delay.
+* Version 2 in simulation: with worst case gate delays the second write pulse
+  ends too late. Version 1 has not been simulated with this CPU.
 
 ## Firmware
 
@@ -473,13 +547,17 @@ random, typ/2 to max.
 With a 40 % or 60 % clock, version 1 at 150 ns and version 2 at 70 ns also pass
 every corner.
 
+Version 2 at half speed, with a 1 MHz 6502's limits, passes every corner
+(162/162, 54/54, 54/54) with 2148H 45, 55 and 70 ns and 2114 100 and 150 ns.
+
 ## Building and bring-up
 
     cd hardware                  # or hardware_2148
     python3 build.py             # KiCad files and netlist (needs KiCad 7)
     python3 sim/sim.py quick     # or without "quick" for the full sweep
 
-1. Hold reset and check PHI0 (U4 pin 15) is a 1 MHz square wave.
+1. Hold reset and check PHI0 (U4 pin 15) is a 1 MHz square wave (500 kHz for
+   version 2 at half speed).
 2. Burn that version's `test.bin` into the 2716 and release reset. The CPU ends
    in a tight loop; read A10, A9, A8 at 2716 pins 19, 22, 23:
 
@@ -490,7 +568,8 @@ every corner.
 | 0 1 1 | stack or BRK failed |
 | 1 1 0 | code run from RAM failed |
 
-3. Burn `pbasic.bin`. The banner is `pBASIC2.1` at 9600 8N1.
+3. Burn `pbasic.bin`. The banner is `pBASIC2.1` at 9600 8N1 (4800 at half
+   speed).
 
 ## Risks to check on the bench
 
@@ -504,8 +583,8 @@ every corner.
    BBC Micro [stretches its 6502's clock](https://beebwiki.mdfs.net/Cycle_stretching).
    Simulation cannot show it. If writes
    fail, a CMOS 65C02, which is designed to have
-   its clock held, can be used. (Note WDC W65C02S is not a drop-in part: leave pin 1 open and
-   tie pin 36 high). Version 1.3 in `archive/` keeps a standard clock using an extra Address latch, a tighter write margin, but has no serial port yet.
+   its clock held, can be used. (Note WDC W65C02S is not a drop-in part: see its
+   [pin changes and other limits](#w65c02s).) Version 1.3 in `archive/` keeps a standard clock using an extra Address latch, a tighter write margin, but has no serial port yet.
 2. **End of each write.** `/WE` must rise before `NSEL` changes. The smallest
    simulated margin is 4 ns and datasheets do not guarantee it. Check U3 pin 10
    against pin 5.
@@ -523,8 +602,8 @@ every corner.
 2. **End of the first write pulse.** `/WE` must rise before `NSEL` changes, and
    only the delay of four buffers ensures it. The smallest simulated margin in
    the quick check is 10 ns (the RAM needs 5). Check U3 pin 10 against pin 5.
-3. **High nibble read** has the least spare time. Use a 2148H of 70 ns or
-   faster.
+3. **High nibble read** has the least spare time at full speed. Use a 2148H of
+   70 ns or faster.
 4. **Bus contention** on RD0-RD3, briefly at each `/WE` edge.
 
 ## Limits of this work
@@ -539,6 +618,9 @@ every corner.
 ## Data sheets
 
 * [Synertek 1981 data catalog (SY2148H)](https://deramp.com/downloads/mfe_archive/050-Component%20Specifications/Synertek/1981%20synertek%20data%20catalog.pdf)
+* [Rockwell R65C02](https://dn790000.ca.archive.org/0/items/65C02_Datasheet/65C02_Datasheet_text.pdf)
+* [WDC W65C02S](https://westerndesigncenter.com/wdc/documentation/w65c02s.pdf) and
+  [AN-002, replacing other 6502s](https://westerndesigncenter.com/wdc/AN-002_W65C02S_Replacements.php)
 * [MOS 6500 family, November 1985](https://git.applefritter.com/6502/EightBit/raw/commit/9a5f9ccd1a7c85d39e50aff255b657f9f3e72b98/M6502/documentation/mos_6500_mpu_nov_1985.pdf)
 * [Intel 2114A (military)](https://pccomponents.com/datasheets/INTEL-MD2114AL4B.pdf)
 * [TI SN74LS173A](https://www.ti.com/lit/gpn/sn74ls173a)
@@ -562,6 +644,8 @@ Everything not listed here is Copyright (c) 2026 Vincent Crabtree under the
 
 ## History
 
+* 2027-01-01: CPU options for version 2 (6502A is hard to find): a half speed
+  mode for 1 MHz parts, and notes on the 65C02.
 * 2027-01-01: version 2 added (2148H, 6502A, 5 TTL packages) alongside
   version 1.
 * 2026-12-30/31: 8 TTL packages (was 9) now with serial port and address

@@ -412,11 +412,30 @@ first. A CMOS CPU is also later than the late 1970s.
 
 #### W65C02S
 
-* It asks for 3.5 V as a high on the data bus and 4.6 V on clock, IRQ and reset.
-  LS TTL, the 2716 and the 2148 do not guarantee that.
-* With worst case gate delays the second write pulse ends too late.
-* Pin 1 is an output but is grounded on this board, pin 36 must go to +5 V, and
-  RDY needs its own pull-up.
+The 65C02 still made today, but **not a drop-in part**. Pin changes, the same on
+both boards:
+
+| CPU pin | W65C02S signal | On these boards | Change to |
+|---|---|---|---|
+| 1 | VPB, an output | wired to ground | disconnect from ground, leave open |
+| 36 | BE, an input | not connected | wire to +5 V |
+| 2 | RDY, input and output | shares R2 with pins 6, 38 and U4 | its own 3k3 to +5 V |
+
+* Pin 1 left as it is shorts an output to ground. Other CPUs have ground on this
+  pin, so fit a link if one board is to take both.
+* Pin 36 can stay wired to +5 V for other CPUs, which leave it unconnected.
+* Pin 2 matters because `WAI` pulls RDY low, which on the shared wire would also
+  pull U4 inputs low and upset the clock.
+
+The schematics do not include these changes, and they are not enough on their
+own:
+
+* The part asks for 3.5 V as a high on the data bus and 4.6 V on clock, IRQ and
+  reset. LS TTL, the 2716 and the RAM do not guarantee that.
+* Version 2 times its read buffers from PHI1 (pin 3), and WDC no longer specifies
+  or tests that output's delay.
+* Version 2 in simulation: with worst case gate delays the second write pulse
+  ends too late. Version 1 has not been simulated with this CPU.
 
 ## Firmware
 
@@ -564,8 +583,8 @@ Version 2 at half speed, with a 1 MHz 6502's limits, passes every corner
    BBC Micro [stretches its 6502's clock](https://beebwiki.mdfs.net/Cycle_stretching).
    Simulation cannot show it. If writes
    fail, a CMOS 65C02, which is designed to have
-   its clock held, can be used. (Note WDC W65C02S is not a drop-in part: leave pin 1 open and
-   tie pin 36 high). Version 1.3 in `archive/` keeps a standard clock using an extra Address latch, a tighter write margin, but has no serial port yet.
+   its clock held, can be used. (Note WDC W65C02S is not a drop-in part: see its
+   [pin changes and other limits](#w65c02s).) Version 1.3 in `archive/` keeps a standard clock using an extra Address latch, a tighter write margin, but has no serial port yet.
 2. **End of each write.** `/WE` must rise before `NSEL` changes. The smallest
    simulated margin is 4 ns and datasheets do not guarantee it. Check U3 pin 10
    against pin 5.

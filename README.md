@@ -13,24 +13,23 @@ each with KiCad hardware, firmware and a Verilog model that runs in 8bitworkshop
 **Status: nothing has been actually built.** 
 Everything here is checked in simulation.
 Version 1 holds the CPU clock high longer than the 6502 data sheet technically
-allows on RAM writes, like the BBC micro. Version 2 keeps a normal clock but
+allows on RAM writes, like the BBC micro. Version 2 keeps a normal clock and
 sends serial data on an address line. See [Risks](#risks-to-check-on-the-bench).
 
 ## The two versions
 
 **Version 1, the 2114 board, came first** (December 2026). It is built around the
 cheap RAM and CPU. **Version 2, the 2148 / 6502A board, came second** (January
-2027) and asks what a faster RAM and CPU save in logic. Both are current; version
-2 does not replace version 1.
+2027) and asks if faster RAM and CPU save logic, then I relized can use a slower 6502 for same result. 
 
 | | Version 1: 2114 (first) | Version 2: 2148 (second) |
 |---|---|---|
 | Folders | `hardware/`, `firmware/`, `verilog/` | `hardware_2148/`, `firmware_2148/`, `verilog_2148/` |
-| CPU | 6502 (1 MHz part) at 1 MHz | 6502A (2 MHz part) at 1 MHz; see [CPU options](#cpu-options-for-version-2) |
-| RAM | 2114AL-3, 150 ns | 2148H, 70 ns or faster |
-| Oscillator | 2 MHz | 4 MHz |
+| CPU | 6502 at 1 MHz | Either 6502 @ 0.5MHz or 6502A (2 MHz part) at 1 MHz; see [CPU options](#cpu-options-for-version-2) |
+| RAM | 2114AL-3 (150ns) | Either 2114AL-3 (150ns) with 0.5Mhz 6502 or 2148H (70ns or faster) with 1MHz 6502A  |
+| Oscillator | 2MHz | 2Mhz (6502) or 4MHz (6502A) |
 | TTL packages | 8 | 5 |
-| RAM write | CPU clock stretched to 1.5 us | normal 1 us cycle |
+| RAM write | CPU clock stretched to 1.5 us | normal 1 us cycle with 6502A |
 | Serial transmit | latch (74LS173) written at $8000 | address line A13 through R and C |
 | Serial receive | `/IRQ`, then reads RXD at $8000 | `/IRQ` only |
 | RAM / ROM at | $0000 / $C000 | $0000 / $8000 |
@@ -39,7 +38,7 @@ cheap RAM and CPU. **Version 2, the 2148 / 6502A board, came second** (January
 | Speed in 8bitworkshop | 2 clocks per CPU cycle (3 for a RAM write) | 4 clocks, so about half as fast |
 
 The same on both: one 1K x 4 RAM used as 512 bytes (A8 ignored), 352 bytes for
-BASIC programs, a 2716, 9600 8N1 half duplex, and the J2 serial pinout.
+BASIC programs, a 2716, 9600 (4800 baud with 0.5Mhz clock) 8N1 half duplex, and the J2 serial pinout.
 
 Which to build:
 

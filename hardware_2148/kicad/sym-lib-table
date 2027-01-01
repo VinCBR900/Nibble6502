@@ -1,0 +1,2 @@
+(sym_lib_table
+  (lib (name "nibble")(type "KiCad")(uri "${KIPRJMOD}/nibble.kicad_sym")(options "")(descr "")))

@@ -1,5 +1,5 @@
 // File    : models.v
-// Version : 3.0
+// Version : 3.1
 // Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
 // https://github.com/VinCBR900/Nibble6502
 // Purpose : Delay-annotated models of the parts in design.py (2148 / 6502A
@@ -15,6 +15,8 @@
 //             +TA=n            RAM grade: 45/55/70 = 2148H, 100/150 = 2114AL
 //             +TD=n            gap between PHI1 and PHI2, one high at a time
 //             +DUTY=n          oscillator high time, percent
+//             +SLOW=n          oscillator is 4 MHz / n (1 or 2)
+//             +THA=n +THW=n    CPU address and write data hold (ns)
 //             +CYCLES=n        CPU bus cycles to run
 //             +MINDIV=n        minimum TTL delay = typ/n (default 3)
 //           RAM figures: 2148H from the Synertek SY2148H data, 2114AL from
@@ -25,13 +27,15 @@
 //                            oscillator models, no stretched cycles, no
 //                            serial port, writes to ROM space added, CPU
 //                            PHI1 output.
+//           3.1  2027-01-01  +SLOW: 2 MHz oscillator option.
+//                            +THA, +THW: CPU hold times.
 `timescale 1ns/1ps
 
 // Module cfg.  In: plusargs.  Out: settings, counters and margins, shared.
 // Clobbers: nothing.
 module cfg;
   integer ttl=1, tads=150, tmds=100, tdsu=50, skew=30, rise=10, ta=70;
-  integer td=5, cycles=4000, mindiv=3;
+  integer td=5, cycles=4000, mindiv=3, slow=1, tha=30, thw=30;
   integer errors=0;
   // worst observed: RAM data to U11 clock, tDW, tW, /WE rise to address change
   integer mrd=9999, mdw=9999, mtw=9999, mwr=9999;
@@ -46,6 +50,9 @@ module cfg;
     if ($value$plusargs("TD=%d", td)) ;
     if ($value$plusargs("CYCLES=%d", cycles)) ;
     if ($value$plusargs("MINDIV=%d", mindiv)) ;
+    if ($value$plusargs("SLOW=%d", slow)) ;
+    if ($value$plusargs("THA=%d", tha)) ;
+    if ($value$plusargs("THW=%d", thw)) ;
   end
   // Task: keep output events in order. In: n (delay), tl (last event time).
   // Out: n, tl adjusted. Clobbers: nothing else.
@@ -208,16 +215,17 @@ module ls244(input p1, input p2, output p3, input p4, output p5, input p6,
   assign {p3,p5,p7,p9}     = eb ? b : 4'bz;
 endmodule
 
-// Module osc4: 4 MHz oscillator, +DUTY percent high
+// Module osc4: 4 MHz / +SLOW oscillator, +DUTY percent high
 // In: none.  Out: p8.  Clobbers: nothing.
 module osc4(output reg p8, input p1, input p7, input p14);
-  integer duty = 50;
+  integer duty = 50, slow = 1;
   initial begin
     p8 = 0;
     if ($value$plusargs("DUTY=%d", duty)) ;
+    if ($value$plusargs("SLOW=%d", slow)) ;
     forever begin
-      p8 = 1; #(2.5*duty);
-      p8 = 0; #(250 - 2.5*duty);
+      p8 = 1; #(slow*2.5*duty);
+      p8 = 0; #(slow*(250 - 2.5*duty));
     end
   end
 endmodule
@@ -397,8 +405,8 @@ module cpu6502(input p37, output reg p39, output reg p3, inout [7:0] db,
     if (n > 1) check_length;
     tfall = $time;
     if (n > 0 && nrw == 1) check_setup;
-    drive <= #30 1'b0;                  // tHW
-    ab <= #30 16'bx; rw <= #30 1'bx;    // tHA, tHRW
+    drive <= #(cfg.thw) 1'b0;           // tHW
+    ab <= #(cfg.tha) 16'bx; rw <= #(cfg.tha) 1'bx;    // tHA, tHRW
     if (n == cfg.cycles) begin
       #600 check_ram;
       $display("RESULT cycles=%0d ramrd=%0d ramwr=%0d romrd=%0d errors=%0d",
@@ -417,13 +425,13 @@ module cpu6502(input p37, output reg p39, output reg p3, inout [7:0] db,
     end
   end
 
-  // Task: every bus cycle must last 1000 ns.
+  // Task: every bus cycle must last 1000 ns times +SLOW.
   // In: tfall.  Out: none.  Clobbers: cfg.errors.
   task check_length;
     integer len;
     begin
       len = $time - tfall;
-      if (len < 900 || len > 1100) begin
+      if (len < cfg.slow*1000 - 100 || len > cfg.slow*1000 + 100) begin
         cfg.errors = cfg.errors + 1;
         if (cfg.errors < 12) $display("ERR cycle length %0d at %0t", len, $time);
       end

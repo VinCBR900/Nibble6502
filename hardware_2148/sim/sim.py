@@ -1,12 +1,16 @@
 """
 File    : sim.py
-Version : 3.0
+Version : 3.1
 Copyright (c) 2026 Vincent Crabtree.  MIT License, see LICENSE.
 https://github.com/VinCBR900/Nibble6502
 Purpose : Generate a Verilog top level directly from design.PARTS and run it
           against the delay models in models.v over timing corners.
 Usage   : python3 sim/sim.py            full sweep (Icarus Verilog, minutes)
           python3 sim/sim.py quick      one corner per delay mode, with margins
+          python3 sim/sim.py half       sweep at half speed: 2 MHz oscillator
+                                        and a 1 MHz 6502's limits
+          python3 sim/sim.py cmos       70 ns RAM with CMOS CPU limits
+                                        (R65C02 2 MHz, W65C02S)
 History : 1.0  2026-12-28  First release.
           1.1  2026-12-29  Adds RISE corners and separate duty sets.
           1.2  2026-12-29  Runs corners in parallel; separate fixed and random
@@ -17,6 +21,7 @@ History : 1.0  2026-12-28  First release.
           2.1  2026-12-31  Copyright, licence and repository URL added.
           3.0  2027-01-01  2148 / 6502A board: its parts, RAM grades and CPU
                            limits; CPU PHI1 output.
+          3.1  2027-01-01  Half-speed and CMOS CPU modes.
 """
 import itertools
 import os
@@ -92,21 +97,21 @@ def run(exe, **kw):
     return int(res[0].rsplit("=", 1)[1]), log
 
 
-def sweep(exe, ta, duties, ttls, **extra):
+def sweep(exe, ta, duties, ttls, tads=(50, 100, 150), **extra):
     """
     Purpose : Run every delay corner for one RAM grade, in parallel.
     Inputs  : exe, ta (ns), duties (clock high %), ttls (delay modes),
-              extra -> further plusargs.
+              tads (address delays, ns), extra -> further plusargs.
     Outputs : (number of corners, list of failing (corner, log)).
     Clobbers: nothing.
     """
-    grid = list(itertools.product(ttls, [50, 100, 150], [0, 30, 60],
+    grid = list(itertools.product(ttls, tads, [0, 30, 60],
                                   [10, 40], duties))
 
     def one(c):
         """In: corner tuple. Out: (corner, errors, log). Clobbers: nothing."""
-        ttl, tads, skew, rise, duty = c
-        err, log = run(exe, TA=ta, TTL=ttl, TADS=tads, SKEW=skew, RISE=rise,
+        ttl, delay, skew, rise, duty = c
+        err, log = run(exe, TA=ta, TTL=ttl, TADS=delay, SKEW=skew, RISE=rise,
                        DUTY=duty, CYCLES=1500, **extra)
         return c, err, log
 
@@ -159,6 +164,39 @@ def quick(exe):
     return total
 
 
+def cmos(exe):
+    """
+    Purpose : Try the 70 ns RAM with CMOS CPU data sheet limits.
+              R65C02 2 MHz: its clock output lags its input by "skew" (50 ns max, no min
+              given); its PHI1 may rise 20 ns before PHI2 falls (td = -20).
+              W65C02S: PHI2 is the input clock itself (skew 0).  Its input
+              voltage levels are not modelled.
+    Inputs  : exe.
+    Outputs : stdout: R65C02 corners passed per skew and td; W65C02S error
+              counts per gate delay mode.
+    Clobbers: nothing.
+    """
+    print("R65C02 2 MHz, corners passed")
+    limits = dict(TADS=100, TMDS=110, TDSU=60, THA=15, THW=30)
+    for name, ttls, extra in (("fixed delays", [0, 1, 2], {}),
+                              ("random typ..max", [3], {"MINDIV": 1}),
+                              ("random typ/2..max", [3], {"MINDIV": 2})):
+        for skew, td in ((0, 5), (20, 5), (50, 5), (20, -20), (50, -20)):
+            grid = list(itertools.product(ttls, [45, 50, 55]))
+            ok = sum(not run(exe, TA=70, TTL=t, DUTY=d, SKEW=skew, TD=td,
+                             CYCLES=1500, **limits, **extra)[0]
+                     for t, d in grid)
+            print(f"  {name:18} skew {skew:2} td {td:3}: {ok}/{len(grid)}",
+                  flush=True)
+    print("W65C02S, errors in 4000 cycles")
+    limits = dict(TADS=30, TMDS=25, TDSU=10, THA=10, THW=10, SKEW=0)
+    for name, ttl, extra in (("all typ", 0, {}), ("all max", 1, {}),
+                             ("all typ/3", 2, {}),
+                             ("random typ..max", 3, {"MINDIV": 1})):
+        err = run(exe, TA=70, TTL=ttl, CYCLES=4000, **limits, **extra)[0]
+        print(f"  {name:18} {err}", flush=True)
+
+
 def main():
     """
     Purpose : Compile once, then run the quick check or a sweep.
@@ -171,8 +209,14 @@ def main():
             ("random typ..max", [3], {"MINDIV": 1}),
             ("random typ/2..max", [3], {"MINDIV": 2}))
     failed = False
+    half = sys.argv[1:] == ["half"]
+    # half speed: 2 MHz oscillator, 1 MHz 6502 address, write and set-up limits
+    limits = dict(SLOW=2, TMDS=200, TDSU=100) if half else {}
+    tads = (100, 200, 300) if half else (50, 100, 150)
     with tempfile.TemporaryDirectory() as work:
         exe = compile_sim(work)
+        if sys.argv[1:] == ["cmos"]:
+            sys.exit(cmos(exe))
         if sys.argv[1:] == ["quick"]:
             sys.exit(1 if quick(exe) else 0)
         print("Corners passed, clock high time 45/50/55 %")
@@ -180,7 +224,8 @@ def main():
                          (100, "2114AL-1"), (150, "2114AL-3")):
             row = []
             for name, ttls, extra in cols:
-                text, bad = cell(exe, ta, [45, 50, 55], ttls, **extra)
+                text, bad = cell(exe, ta, [45, 50, 55], ttls, tads=tads,
+                                 **extra, **limits)
                 row.append(f"{name} {text}")
                 if ta == 70 and bad:
                     failed = failed or extra.get("MINDIV") != 2
